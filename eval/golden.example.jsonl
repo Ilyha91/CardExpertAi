@@ -1,0 +1,38 @@
+{"question": "Можно ли банку в одностороннем порядке изменять тарифы по карте?", "expected_sources": ["law_banking.pdf"], "answerable": true, "expected_answer_keywords": ["тариф", "уведомление"]}
+{"question": "Какие права есть у потребителя финансовых услуг?", "expected_sources": ["law_protection.pdf"], "answerable": true, "expected_answer_keywords": ["право"]}
+{"question": "Что регулирует закон о национальной платёжной системе?", "expected_sources": ["law_payment_system.pdf"], "answerable": true, "expected_answer_keywords": ["платёжная система"]}
+{"question": "Обязан ли банк уведомлять клиента об изменении условий обслуживания карты?", "expected_sources": ["law_banking.pdf"], "answerable": true, "expected_answer_keywords": ["уведомление"]}
+{"question": "Что требует положение 266-П при эмиссии банковских карт?", "expected_sources": ["266-P_card_emission.pdf"], "answerable": true, "expected_answer_keywords": ["эмиссия", "карта"]}
+{"question": "Какие требования предъявляются к программно-аппаратным средствам банкоматов?", "expected_sources": ["req_hardware_and_software.pdf"], "answerable": true, "expected_answer_keywords": ["требования"]}
+{"question": "Нужно ли вести журнал выдачи банковских карт по 266-П?", "expected_sources": ["266-P_card_emission.pdf"], "answerable": true, "expected_answer_keywords": ["журнал"]}
+{"question": "Как работает процедура чарджбэка?", "expected_sources": ["ChargeBack.pdf"], "answerable": true, "expected_answer_keywords": ["чарджбэк"]}
+{"question": "Какие сроки опротестования операции установлены правилами платёжной системы МИР?", "expected_sources": ["pravila-mir.pdf"], "answerable": true, "expected_answer_keywords": ["срок"]}
+{"question": "Когда можно инициировать чарджбэк по операции с картой?", "expected_sources": ["ChargeBack.pdf"], "answerable": true, "expected_answer_keywords": ["чарджбэк"]}
+{"question": "При каких условиях банк может заблокировать банковскую карту?", "expected_sources": ["card_blocking.pdf"], "answerable": true, "expected_answer_keywords": ["блокировка"]}
+{"question": "Как вернуть деньги, ошибочно списанные с карты?", "expected_sources": ["money_return.pdf"], "answerable": true, "expected_answer_keywords": ["возврат", "заявление"]}
+{"question": "Памятка клиенту: какие действия при блокировке карты?", "expected_sources": ["procedure_pamytka.pdf"], "answerable": true, "expected_answer_keywords": ["памятка"]}
+{"question": "Какие обязанности несёт держатель банковской карты?", "expected_sources": ["card_holder.pdf"], "answerable": true, "expected_answer_keywords": ["обязанности"]}
+{"question": "Что делать, если клиент не согласен со списанием по карте?", "expected_sources": ["money_return.pdf", "card_blocking.pdf"], "answerable": true, "expected_answer_keywords": ["спор", "заявление"]}
+{"question": "Обязан ли банк возвращать средства при несанкционированной операции?", "expected_sources": ["law_banking.pdf", "money_return.pdf"], "answerable": true, "expected_answer_keywords": ["возврат"]}
+{"question": "Как работает биометрическая оплата картой?", "expected_sources": ["biometrical_payment.pdf"], "answerable": true, "expected_answer_keywords": ["биометрия"]}
+{"question": "Как защититься от кибермошенничества с банковскими картами?", "expected_sources": ["Cyber_Safety.pdf", "Cyber_Safety_1.pdf"], "answerable": true, "expected_answer_keywords": ["мошенник"]}
+{"question": "Что такое эквайринг и как он устроен?", "expected_sources": ["ecviring.pdf"], "answerable": true, "expected_answer_keywords": ["эквайринг"]}
+{"question": "Какие итоги рынка банковских карт подведены за 2025 год?", "expected_sources": ["Results_2025.pdf"], "answerable": true, "expected_answer_keywords": ["2025"]}
+{"question": "Какая судебная практика по списанию средств без согласия клиента?", "expected_sources": ["judical_practise_1.pdf"], "answerable": true, "expected_answer_keywords": ["суд"]}
+{"question": "Несёт ли банк ответственность за перевод по поддельному поручению?", "expected_sources": ["judical_practise_2.pdf"], "answerable": true, "expected_answer_keywords": ["ответственность"]}
+{"question": "Как суды оценивают вину банка при мошеннических операциях по счёту?", "expected_sources": ["judical_practise_1.pdf"], "answerable": true, "expected_answer_keywords": ["вина", "банк"]}
+{"question": "Клиент потерял телефон с приложением банка: что делать с картой?", "expected_sources": ["card_blocking.pdf", "procedure_pamytka.pdf"], "answerable": true, "expected_answer_keywords": ["блокировка"]}
+{"question": "Как оспорить операцию по карте МИР?", "expected_sources": ["pravila-mir.pdf", "ChargeBack.pdf"], "answerable": true, "expected_answer_keywords": ["опротест", "спор"]}
+{"question": "Какие меры безопасности рекомендует ЦБ при оплате картой в интернете?", "expected_sources": ["Cyber_Safety.pdf"], "answerable": true, "expected_answer_keywords": ["безопасность"]}
+{"question": "Требуется ли согласие клиента на выпуск дополнительной карты?", "expected_sources": ["card_holder.pdf", "266-P_card_emission.pdf"], "answerable": true, "expected_answer_keywords": ["согласие"]}
+{"question": "Как банк обязан хранить персональные данные держателей карт?", "expected_sources": ["law_protection.pdf", "266-P_card_emission.pdf"], "answerable": true, "expected_answer_keywords": ["персональн"]}
+{"question": "Какие документы нужны для возврата ошибочно переведённых средств?", "expected_sources": ["money_return.pdf"], "answerable": true, "expected_answer_keywords": ["заявление"]}
+{"question": "Как работает возврат средств по правилам платёжной системы МИР?", "expected_sources": ["pravila-mir.pdf"], "answerable": true, "expected_answer_keywords": ["возврат"]}
+{"question": "Какой курс биткоина сегодня?", "expected_sources": [], "answerable": false}
+{"question": "Как оформить ипотеку под 0% годовых?", "expected_sources": [], "answerable": false}
+{"question": "Какая погода в Москве завтра?", "expected_sources": [], "answerable": false}
+{"question": "Кто выиграл чемпионат мира по футболу?", "expected_sources": [], "answerable": false}
+{"question": "Как приготовить борщ?", "expected_sources": [], "answerable": false}
+{"question": "Сколько сейчас стоит акция Сбербанка?", "expected_sources": [], "answerable": false}
+{"question": "Как зарегистрировать автомобиль в ГИБДД?", "expected_sources": [], "answerable": false}
+{"question": "Какие скидки в продуктовом магазине на этой неделе?", "expected_sources": [], "answerable": false}

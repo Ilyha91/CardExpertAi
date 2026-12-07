@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ассистент по картам</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- ================= Верхняя навигация ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" id="brandHome">
+        <span class="brand-logo">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="3" fill="#0f2b46"/>
+            <rect x="2" y="8.5" width="20" height="2.4" fill="#1fd1a8"/>
+            <rect x="5.5" y="14" width="6" height="2.6" rx="1.3" fill="#1fd1a8"/>
+          </svg>
+        </span>
+        <span class="brand-name">Ассистент по картам</span>
+      </a>
+
+      <nav class="topnav">
+        <button class="nav-item active" data-view="chat">Главная</button>
+        <button class="nav-item" data-view="docs">Документы</button>
+        <button class="nav-item" data-modal="features">Возможности</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText">Загрузка…</span>
+        </div>
+        <div class="profile">
+          <span class="avatar-sm">👤</span>
+          <span class="profile-name">Пользователь</span>
+          <span class="bell" title="Уведомления">🔔<span class="badge">3</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= Основная область ================= -->
+  <main class="main">
+    <!-- --- Вид: Чат (лендинг) --- -->
+    <section class="view" id="view-chat">
+      <div class="brands-strip" id="brandsStrip">
+        <span class="brand-item visa">VISA</span>
+        <span class="brand-item mc"><i></i><i></i></span>
+        <span class="brand-item apple">&#63743;Pay</span>
+        <span class="brand-item gpay"><span class="g">G</span>Pay</span>
+        <span class="brand-item mir">МИР</span>
+        <span class="brand-item union"><b>UnionPay</b><small>银联</small></span>
+      </div>
+
+      <div class="stage">
+        <!-- Левая колонка: карточка ассистента -->
+        <div class="chat-panel">
+          <div class="chat-head">
+            <div class="chat-head-left">
+              <span class="live-dot"></span>
+              <div>
+                <h1 class="chat-title">ИИ-Ассистент</h1>
+                <p class="chat-sub">Онлайн &nbsp;•&nbsp; Среднее время ответа 2 сек</p>
+              </div>
+            </div>
+            <div class="chat-controls">
+              <label class="ctl">
+                <span>Модель</span>
+                <select id="modelSelect"></select>
+              </label>
+              <label class="ctl">
+                <span>Источник</span>
+                <select id="sourceSelect"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="messages" id="messages"></div>
+
+          <div class="composer">
+            <textarea id="input" rows="1" placeholder="Введите сообщение…"></textarea>
+            <button id="sendBtn" class="send-btn" title="Отправить">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a1 1 0 0 0-1.4.92V9.5L16 12 2 14.5v4.98a1 1 0 0 0 1.4.92z" fill="#fff"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Правая колонка: витрина -->
+        <aside class="showcase">
+          <div class="cards-scene">
+            <div class="bank-card card-visa">
+              <span class="cc-brand">VISA</span>
+              <span class="cc-chip"></span>
+              <span class="cc-num">•• 4216</span>
+            </div>
+            <div class="bank-card card-mc">
+              <span class="cc-top">World Elite</span>
+              <span class="mc-circles"><i></i><i></i></span>
+              <span class="cc-num">•• 7789</span>
+            </div>
+            <div class="bank-card card-mir">
+              <span class="cc-brand mir-brand">МИР</span>
+              <span class="cc-tier">Премиум</span>
+              <span class="cc-chip"></span>
+              <span class="cc-num">•• 1155</span>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card stat-green">
+              <span class="stat-label">Транзакции сегодня</span>
+              <span class="stat-value">12,450</span>
+              <span class="stat-delta">↑ +14%</span>
+            </div>
+            <div class="stat-card stat-warm">
+              <span class="stat-label">Объем платежей</span>
+              <span class="stat-value">₽ 8.4M</span>
+              <svg viewBox="0 0 120 40" class="spark" aria-hidden="true">
+                <polyline points="0,34 18,28 34,30 52,18 70,22 88,10 106,14 120,4"
+                          fill="none" stroke="#2f6bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="stat-card stat-soft">
+              <span class="stat-label">Успешность</span>
+              <span class="stat-value">99,8% <span class="ok">✓</span></span>
+            </div>
+          </div>
+
+          <button class="cta" id="ctaBtn">Начать работу <span class="arrow">→</span></button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- --- Вид: Документы (админ) --- -->
+    <section class="view hidden" id="view-docs">
+      <div class="docs-wrap">
+        <div class="docs-title">
+          <h1>Документы</h1>
+          <p>Добавление источников в базу знаний (только администратор)</p>
+        </div>
+
+        <div class="auth-card" id="authCard">
+          <h2>Вход администратора</h2>
+          <p>Введите пароль, чтобы управлять базой документов.</p>
+          <div class="inline-form">
+            <input type="password" id="adminPass" placeholder="Пароль" />
+            <button id="authBtn" class="btn primary">Войти</button>
+          </div>
+          <div class="auth-error" id="authError"></div>
+        </div>
+
+        <div class="docs-panel hidden" id="docsPanel">
+          <div class="upload-card">
+            <h2>Добавить документ</h2>
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept=".pdf,.txt,.md" hidden />
+              <div class="dz-icon">📄</div>
+              <div class="dz-text">Перетащите файл сюда<br /><small>или нажмите, чтобы выбрать (PDF, TXT, MD)</small></div>
+              <div class="dz-file" id="dzFile"></div>
+            </label>
+
+            <div class="inline-form">
+              <select id="categorySelect"></select>
+              <button id="uploadBtn" class="btn primary">Добавить в базу</button>
+            </div>
+            <div class="upload-status" id="uploadStatus"></div>
+          </div>
+
+          <div class="file-list-card">
+            <div class="file-list-head">
+              <h2>Загруженные документы</h2>
+              <button id="refreshBtn" class="btn ghost">Обновить</button>
+            </div>
+            <div class="doc-count" id="docCount"></div>
+            <div class="file-list" id="fileList"></div>
+          </div>
+
+          <div class="rebuild-card">
+            <p>После добавления документов обновите поисковый индекс, чтобы новые материалы участвовали в ответах.</p>
+            <button id="rebuildBtn" class="btn primary">Пересобрать поисковый индекс</button>
+            <div class="rebuild-status" id="rebuildStatus"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Модальное окно «Возможности» ================= -->
+  <div class="modal-overlay hidden" id="featuresModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="featuresTitle">
+      <div class="modal-head">
+        <h2 id="featuresTitle">💳 Возможности ассистента</h2>
+        <button class="modal-close" id="featuresClose" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">ИИ-ассистент по банковским картам и платёжным системам помогает клиентам и сотрудникам получать точные ответы на основе нормативных документов.</p>
+        <ul class="features-list">
+          <li><b>Ответы на вопросы</b> по банковским картам, чарджбэкам, блокировкам и платёжным системам.</li>
+          <li><b>База знаний</b>: законы, положения ЦБ, разъяснения, статьи и судебная практика.</li>
+          <li><b>Гибридный поиск</b> (BM25 + векторный) с реранкингом — находит наиболее релевантные фрагменты.</li>
+          <li><b>Источники в ответе</b>: можно раскрыть, из каких документов взята информация.</li>
+          <li><b>Фильтр по источнику</b>: поиск только в нужной категории документов.</li>
+          <li><b>Выбор модели</b>: GigaChat или локальная Qwen (в том числе дообученная).</li>
+          <li><b>Потоковый ответ</b>: первые слова появляются сразу, ответ можно скопировать.</li>
+          <li><b>База пополняется</b>: администратор может добавлять новые документы.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="featuresOk">Начать работу</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Окружение и служебные файлы
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.idea/
+.vscode/
+
+# Секреты (в репозиторий не попадают)
+env.py
+.env
+
+# Временные файлы и логи
+uploads/
+*.log
+
+# Веса моделей — слишком большие для GitHub (см. README, раздел про Ollama)
+*.gguf
+*.safetensors
+

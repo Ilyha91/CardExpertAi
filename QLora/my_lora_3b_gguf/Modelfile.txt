@@ -1,0 +1,3 @@
+FROM qwen2.5:3b
+ADAPTER "C:\Users\prost\PycharmProjects\LLM_domain_agent\my_lora_3b_gguf\my_lora_adapter_3B_another_Batch-F32-LoRA.gguf"
+PARAMETER temperature 0.1
