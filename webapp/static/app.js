@@ -352,9 +352,16 @@ async function loadHealth() {
         sourceSelect.appendChild(opt);
       });
     }
-    setStatus("ready", "Готов · " + h.model + " · " + h.doc_count + " чанков");
+    setStatus(
+      !h.ready ? "" : (h.ollama === false ? "error" : "ready"),
+      !h.ready
+        ? "Загрузка движка…"
+        : (h.ollama === false ? "Ollama не запущена" : "Готов · " + h.model + " · " + h.doc_count + " чанков")
+    );
+    return h;
   } catch (e) {
     setStatus("error", "Нет соединения");
+    return null;
   }
 }
 
@@ -535,6 +542,12 @@ async function tryRebuildSilent() {
 }
 
 /* ===== Инициализация ===== */
+async function healthLoop() {
+  const h = await loadHealth();
+  // Пока движок грузится — опрашиваем чаще, потом реже.
+  setTimeout(healthLoop, h && h.ready ? 30000 : 3000);
+}
+
 (function init() {
   fillCategories([
     { key: "01_laws", label: "Законы" },
@@ -545,6 +558,5 @@ async function tryRebuildSilent() {
     { key: "06_court_practise", label: "Судебная практика" },
   ]);
   showGreeting();
-  loadHealth();
-  setInterval(loadHealth, 30000);
+  healthLoop();
 })();

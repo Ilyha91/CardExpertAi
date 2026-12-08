@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import shutil
+import socket
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -108,18 +109,34 @@ def _clean_filter(value: str | None) -> str | None:
     return value
 
 
+def _ollama_alive() -> bool:
+    # Быстрая проверка: запущена ли Ollama (её порт 11434).
+    try:
+        with socket.create_connection(("127.0.0.1", 11434), timeout=0.6):
+            return True
+    except OSError:
+        return False
+
+
 # API
 @app.get("/api/health")
 def health():
-    eng = get_engine()
-    display, tag = eng.get_model()
+    # Движок тут специально не создаём: во время прогрева это заблокировало бы
+    # ответ. Просто сообщаем, готов ли он и доступна ли Ollama.
+    ready = engine is not None
+    display = config.DEFAULT_MODEL
+    tag = config.MODELS.get(config.DEFAULT_MODEL)
+    if ready:
+        display, tag = engine.get_model()
     return {
         "status": "ok",
+        "ready": ready,
         "model": display,
         "model_tag": tag,
-        "doc_count": eng.doc_count(),
+        "doc_count": engine.doc_count() if ready else 0,
         "models": list(config.MODELS.keys()),
         "sources": [config.ALL_SOURCES] + [c["tag"] for c in config.CATEGORIES],
+        "ollama": _ollama_alive(),
     }
 
 
