@@ -5,14 +5,13 @@ set PYTHONIOENCODING=utf-8
 cd /d "%~dp0.."
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [ERROR] .venv not found
-    echo.
-    echo Create it once from the project root:
-    echo     python -m venv .venv
-    echo     .venv\Scripts\python.exe -m pip install -r requirements.txt
-    echo.
-    pause
-    exit /b 1
+    echo Virtual environment not found - running setup.bat first...
+    call setup.bat
+    if not exist ".venv\Scripts\python.exe" (
+        echo [ERROR] Setup did not finish. See messages above.
+        pause
+        exit /b 1
+    )
 )
 
 echo === Starting assistant server ===
