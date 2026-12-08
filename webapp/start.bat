@@ -1,5 +1,4 @@
 @echo off
-REM Локальный запуск веб-версии (без публичного доступа).
 chcp 65001 >nul
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
