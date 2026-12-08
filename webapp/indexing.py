@@ -86,14 +86,22 @@ def file_hash(path: Path) -> str:
 
 
 def document_exists(vectorstore, filename: str, fhash: str) -> bool:
-    # Проверяем, нет ли в базе чанков этого файла с тем же хэшем.
+    # Проверяем, нет ли в базе чанков этого файла.
+    # В старых базах source хранится полным путём (data\01_laws\law_1.pdf),
+    # поэтому сравниваем по имени файла, а не строкой целиком.
     try:
-        data = vectorstore.get(where={"source": filename}, include=["metadatas"])
+        data = vectorstore.get(include=["metadatas"])
         metas = data.get("metadatas") or []
     except Exception:
-        metas = []
+        return False
     for m in metas:
-        if m.get("file_hash") == fhash:
+        src = str(m.get("source", "")).replace("\\", "/")
+        if src.rsplit("/", 1)[-1] != filename:
+            continue
+        stored = m.get("file_hash")
+        # У старых чанков хэша нет — тогда считаем файл уже проиндексированным,
+        # чтобы не наплодить дубликатов.
+        if not stored or stored == fhash:
             return True
     return False
 

@@ -18,7 +18,11 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_gigachat.chat_models import GigaChat
-from env import domain_credentials
+
+try:
+    from env import domain_credentials
+except ImportError:  # env.py может отсутствовать — тогда доступен только Qwen
+    domain_credentials = ""
 
 # Обогащаем только эти папки (FAQ, статьи, судебная практика)
 FOLDERS_TO_ENRICH = [
@@ -57,6 +61,19 @@ def get_llm():
 def make_id(text: str) -> str:
     # ID чанка считаем из его текста: при повторной сборке чанк обновится, а не задвоится.
     return hashlib.sha1(text.encode("utf-8")).hexdigest()
+
+
+def make_ids(chunks) -> list:
+    # ID из текста чанка, но без повторов: одинаковый текст в разных местах
+    # дал бы одинаковые ID, и Chroma упала бы на дубликате.
+    seen = {}
+    ids = []
+    for c in chunks:
+        base = make_id(c.page_content)
+        n = seen.get(base, 0)
+        seen[base] = n + 1
+        ids.append(base if n == 0 else f"{base}-{n}")
+    return ids
 
 
 parent_splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=200)
@@ -151,6 +168,6 @@ vectorstore = Chroma.from_documents(
     collection_name="bank_cards_assistant",
     # ID берём из текста чанка: при повторном запуске чанки перезапишутся,
     # а не продублируются.
-    ids=[make_id(c.page_content) for c in all_child_chunks],
+    ids=make_ids(all_child_chunks),
 )
 print(f"🚀 База успешно создана! Всего детских чанков: {len(all_child_chunks)}")

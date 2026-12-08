@@ -17,7 +17,11 @@ from langchain_classic.chains import create_retrieval_chain
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_ollama import ChatOllama
 from langchain_gigachat.chat_models import GigaChat
-from env import domain_credentials
+
+try:
+    from env import domain_credentials
+except ImportError:  # env.py может отсутствовать — тогда доступен только Qwen
+    domain_credentials = ""
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
 from langchain_community.retrievers import BM25Retriever

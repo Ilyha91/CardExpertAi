@@ -57,8 +57,12 @@ MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "50"))
 
 
 def check_admin_password(password: str) -> bool:
-    # Сравниваем пароли за постоянное время — чтобы нельзя было подобрать по задержке ответа.
-    return hmac.compare_digest(str(password or ""), ADMIN_PASSWORD)
+    # Сравниваем пароли за постоянное время. Именно в байтах: hmac.compare_digest
+    # для str принимает только ASCII, иначе кириллица в пароле даёт TypeError.
+    return hmac.compare_digest(
+        str(password or "").encode("utf-8"),
+        ADMIN_PASSWORD.encode("utf-8"),
+    )
 
 # Категории документов (совпадают с index.py) — имя папки, тег и описание для UI.
 CATEGORIES = [

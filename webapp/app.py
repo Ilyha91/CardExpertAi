@@ -110,11 +110,15 @@ def _clean_filter(value: str | None) -> str | None:
 
 
 def _ollama_alive() -> bool:
-    # Быстрая проверка: запущена ли Ollama (её порт 11434).
+    # Быстрая проверка: запущена ли Ollama. Адрес берём из OLLAMA_HOST —
+    # так же, как это делает движок.
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+    host = host.replace("http://", "").replace("https://", "").rstrip("/")
+    hostname, _, port = host.partition(":")
     try:
-        with socket.create_connection(("127.0.0.1", 11434), timeout=0.6):
+        with socket.create_connection((hostname or "127.0.0.1", int(port or 11434)), timeout=0.6):
             return True
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
