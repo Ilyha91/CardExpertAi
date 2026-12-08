@@ -179,6 +179,25 @@ ollama list
 **«Qwen2.5-3B (Базовый)»** вместо «Qwen2.5-3B (Fine-Tuned)». Все функции проекта —
 гибридный поиск, реранкер, источники, админ-загрузка, `eval` — работают и так.
 
+### Как опубликовать свою модель на Hugging Face
+1. Получите токен с правом **write**: https://huggingface.co/settings/tokens
+2. Задайте токен и запустите скрипт (из корня проекта):
+   ```bat
+   set HF_TOKEN=hf_xxxxxxxx
+   .venv\Scripts\python.exe tools\publish_to_hf.py --repo <ваш_логин>/qwen2.5-3b-card-lora
+   ```
+   Скрипт создаст репозиторий, зальёт `QLora/qwen_3b_merged` (safetensors) и
+   добавит карточку модели.
+3. Необязательно — залить ещё и GGUF:
+   ```bat
+   .venv\Scripts\python.exe tools\publish_to_hf.py --repo <ваш_логин>/name --gguf QLora\qwen-3b-merged.gguf
+   ```
+4. Полученную ссылку впишите в «Способ A» выше.
+
+> Нужен доступ к huggingface.co из вашей сети. Если сайт блокируется — используйте
+> прокси/VPN; иначе загрузка ~6 ГБ оборвётся по таймауту.
+
+
 ## Интерфейс 1: Streamlit
 ```bat
 .venv\Scripts\python.exe -m streamlit run chat.py
