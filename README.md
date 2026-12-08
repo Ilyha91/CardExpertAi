@@ -146,14 +146,15 @@ copy env.example.py env.py
 Слитая модель публикуется на Hugging Face:
 **`<ссылка на модель на Hugging Face — впишите после публикации>`**
 
-Скачайте её и создайте модель в Ollama (по формату файла):
-```bat
-cd QLora
-ollama create my-qwen-lora -f Modelfile        REM если скачали папку safetensors
-ollama create my-qwen-lora -f Modelfile-gguf   REM если скачали один .gguf
-cd ..
-ollama list
-```
+1. Скачайте её и положите в папку **`upload/`** (можно и подпапкой) —
+   что именно туда класть, написано в `upload/README.md`.
+2. Создайте модель в Ollama:
+   ```bat
+   create_model.bat
+   ollama list
+   ```
+   Скрипт сам найдёт модель в `upload/`, соберёт `Modelfile.upload` и выполнит
+   `ollama create my-qwen-lora`.
 
 ### Способ B — собрать локально из LoRA-адаптера
 Адаптер лежит в репозитории (`QLora/my_lora_adapter_3B_another_Batch/`, 28 МБ).

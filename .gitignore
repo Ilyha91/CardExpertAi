@@ -23,3 +23,8 @@ uploads/
 # Исключение: LoRA-адаптер небольшой (~28 МБ) и нужен для сборки модели
 !QLora/my_lora_adapter_3B_another_Batch/*.safetensors
 
+# Модель для подключения кладётся в upload/ (в git не попадает)
+upload/*
+!upload/README.md
+Modelfile.upload
+

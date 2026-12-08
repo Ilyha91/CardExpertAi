@@ -45,21 +45,21 @@ echo.
 echo Fine-tuned model my-qwen-lora - how to get it?
 echo   [1] Skip - use the base qwen2.5:3b, switchable in the UI
 echo   [2] Build locally from the LoRA adapter - downloads ~6 GB, slow
-echo   [3] I already put the merged model into QLora\
+echo   [3] The model is already in the upload\ folder
 choice /c 123 /n /m "Your choice [1/2/3]: "
 
-if errorlevel 3 goto model_ready
+if errorlevel 3 goto model_upload
 if errorlevel 2 goto model_build
 goto model_skip
 
 :model_build
 echo Building the fine-tuned model...
 .venv\Scripts\python.exe tools\build_model.py
-if exist "QLora\qwen_3b_merged\model.safetensors" goto model_ready
+if exist "QLora\qwen_3b_merged\model.safetensors" goto model_qlora
 echo [ERROR] Build failed - see messages above. Skipping the fine-tuned model.
 goto setup_done
 
-:model_ready
+:model_qlora
 pushd QLora
 echo Creating my-qwen-lora in Ollama...
 ollama create my-qwen-lora -f Modelfile
@@ -68,6 +68,11 @@ if errorlevel 1 (
     ollama create my-qwen-lora -f Modelfile-gguf
 )
 popd
+goto setup_done
+
+:model_upload
+echo Creating my-qwen-lora from the model in the upload\ folder ...
+.venv\Scripts\python.exe tools\create_model.py
 goto setup_done
 
 :model_skip
