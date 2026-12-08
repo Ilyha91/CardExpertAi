@@ -5,9 +5,9 @@ set PYTHONIOENCODING=utf-8
 cd /d "%~dp0.."
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [Ошибка] Не найдено виртуальное окружение .venv
+    echo [ERROR] .venv not found
     echo.
-    echo Создайте его один раз из корня проекта:
+    echo Create it once from the project root:
     echo     python -m venv .venv
     echo     .venv\Scripts\python.exe -m pip install -r requirements.txt
     echo.
