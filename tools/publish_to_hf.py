@@ -77,7 +77,9 @@ def main() -> None:
     print("Создаём репозиторий:", args.repo)
     api.create_repo(repo_id=args.repo, repo_type="model", private=args.private, exist_ok=True)
 
-    (folder / "README.md").write_text(CARD, encoding="utf-8")
+    card_path = folder / "README.md"
+    if not card_path.exists():
+        card_path.write_text(CARD, encoding="utf-8")
 
     print("Загружаем папку:", folder, "(может занять долго)")
     api.upload_folder(folder_path=str(folder), repo_id=args.repo, repo_type="model")
