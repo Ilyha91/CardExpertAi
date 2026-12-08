@@ -24,8 +24,23 @@ echo === 4. Downloading Hugging Face models (embeddings + reranker) ===
 .venv\Scripts\python.exe tools\download_models.py
 
 echo === 5. Ollama models ===
-ollama pull qwen2.5:3b
+ollama list | findstr /C:"qwen2.5:3b" >nul 2>nul
+if errorlevel 1 goto pull_base
+echo qwen2.5:3b is already installed - skipping pull.
+goto base_done
 
+:pull_base
+echo Pulling qwen2.5:3b ... this needs access to registry.ollama.ai
+ollama pull qwen2.5:3b
+if errorlevel 1 (
+    echo.
+    echo [WARN] Could not pull qwen2.5:3b - registry.ollama.ai seems unreachable.
+    echo        If this model is already installed, ignore this message.
+    echo        Otherwise get it another way ^(proxy/VPN, or import a local .gguf file^).
+    pause
+)
+
+:base_done
 echo.
 echo Fine-tuned model my-qwen-lora - how to get it?
 echo   [1] Skip - use the base qwen2.5:3b, switchable in the UI
