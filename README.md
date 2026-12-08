@@ -58,9 +58,12 @@
 LLM_domain_agent_final/
 ├── chat.py               # Streamlit-версия интерфейса
 ├── index.py              # сборка базы знаний (чанки + ChromaDB + docstore)
+├── setup.bat             # установка одной командой (venv, зависимости, модели)
 ├── requirements.txt      # зависимости
 ├── background.gif        # фон интерфейса
 ├── env.example.py        # шаблон секретов (env.py в репозиторий не попадает)
+├── tools/
+│   └── download_models.py # скачивание моделей Hugging Face (эмбеддер + реранкер)
 ├── data_store/           # данные проекта
 │   ├── data/             # исходные документы (6 категорий, PDF)
 │   ├── chroma_db/        # векторная база ChromaDB
@@ -68,7 +71,7 @@ LLM_domain_agent_final/
 │   ├── original_code/    # архив первых версий chat.py / index.py
 │   └── README.md
 ├── eval/                 # оценка качества поиска (golden-набор + скрипт)
-├── QLora/                # дообучение (LoRA): скрипты, датасет, конфиги, Modelfile
+├── QLora/                # дообучение (LoRA): скрипты, датасет, LoRA-адаптер, Modelfile
 └── webapp/               # FastAPI-версия
     ├── app.py            # API + раздача фронтенда
     ├── engine.py         # RAG-движок (поиск + реранкер + LLM)
@@ -81,43 +84,58 @@ LLM_domain_agent_final/
 
 ## Запуск с нуля
 
-### 1. Клонировать репозиторий
-```bat
-git clone <URL_репозитория>
-cd LLM_domain_agent_final
-```
+Репозиторий воспроизводим: код, документы и векторная база уже внутри, а модели
+(LLM в Ollama и Hugging Face) ставятся скриптом.
 
-### 2. Виртуальное окружение и зависимости
+Нужно установить заранее: **Python 3.11+** (проверено на 3.14) и **[Ollama](https://ollama.com)**.
+
+### Быстро: одна команда
+```bat
+setup.bat
+```
+Скрипт сам: создаст `.venv`, поставит зависимости, скачает модели Hugging Face,
+скачает базовую модель в Ollama, соберёт дообученную `my-qwen-lora` из LoRA-адаптера
+и создаст `env.py`. После этого переходите к запуску интерфейса.
+
+### Вручную (по шагам)
+
+**1) Виртуальное окружение и зависимости**
 ```bat
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 3. Ollama и модель
-Установите [Ollama](https://ollama.com) и запустите её (`ollama serve`).
+**2) Модели Hugging Face** (эмбеддер + реранкер, ~2.4 ГБ, качаются один раз)
+```bat
+.venv\Scripts\python.exe tools\download_models.py
+```
+Если `huggingface.co` недоступен или медленный — используйте зеркало:
+```bat
+set HF_ENDPOINT=https://hf-mirror.com
+.venv\Scripts\python.exe tools\download_models.py
+```
 
-Базовую модель достаточно скачать:
+**3) Ollama: базовая и дообученная модель**
 ```bat
 ollama pull qwen2.5:3b
-```
-
-Дообученная модель `my-qwen-lora` собирается из слитого GGUF-файла, который
-**не входит в репозиторий** (веса больше 100 МБ, GitHub их не принимает).
-Возьмите `qwen-3b-merged.gguf` из папки `QLora/` и создайте модель:
-```bat
-cd QLora
+cd QLora\my_lora_3b_gguf
 ollama create my-qwen-lora -f Modelfile
-cd ..
+cd ..\..
 ollama list
 ```
-> Нет GGUF — можно работать на базовой модели `qwen2.5:3b` (переключатель в интерфейсе).
+Дообученная `my-qwen-lora` собирается из **LoRA-адаптера** (28 МБ, лежит в
+репозитории) поверх базовой `qwen2.5:3b` — получается ~2 ГБ вместо ~6 ГБ слитой
+модели. Результат эквивалентный.
+> Альтернатива: если у вас есть слитый `qwen-3b-merged.gguf`, можно собрать из него —
+> `cd QLora && ollama create my-qwen-lora -f Modelfile` (этот GGUF в репозиторий не входит).
 
-### 4. Секреты (только если нужен GigaChat)
+**4) Секреты** (только если нужен GigaChat)
 ```bat
 copy env.example.py env.py
 ```
 и впишите ключ в `env.py`. Для веб-версии и локальных моделей Qwen ключ не нужен.
+
 
 ## Интерфейс 1: Streamlit
 ```bat

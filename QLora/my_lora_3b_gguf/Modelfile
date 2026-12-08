@@ -1,0 +1,4 @@
+FROM qwen2.5:3b
+ADAPTER ./my_lora_adapter_3B_another_Batch-F32-LoRA.gguf
+PARAMETER temperature 0.1
+PARAMETER stop "<|im_end|>"
