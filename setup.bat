@@ -14,6 +14,11 @@ if not exist ".venv\Scripts\python.exe" python -m venv .venv
 echo === 3. Installing requirements.txt ===
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+if errorlevel 1 (
+    echo [ERROR] pip install failed - check the internet connection and run this file again.
+    pause
+    exit /b 1
+)
 
 echo === 4. Downloading Hugging Face models (embeddings + reranker) ===
 .venv\Scripts\python.exe tools\download_models.py
