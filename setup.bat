@@ -11,7 +11,7 @@ where ollama >nul 2>nul || (echo [ERROR] Ollama not found in PATH. Install it fr
 echo === 2. Creating virtual environment ===
 if not exist ".venv\Scripts\python.exe" python -m venv .venv
 
-echo === 3. Installing dependencies ===
+echo === 3. Installing requirements.txt ===
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 
@@ -59,6 +59,8 @@ if not exist env.py copy env.example.py env.py
 
 echo === 7. Environment check ===
 .venv\Scripts\python.exe tools\check_env.py
+
+echo ok > ".venv\.setup_complete"
 
 echo.
 echo Setup complete.

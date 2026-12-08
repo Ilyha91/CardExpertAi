@@ -4,8 +4,12 @@ set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
 cd /d "%~dp0.."
 
-if not exist ".venv\Scripts\python.exe" (
-    echo Virtual environment not found - running setup.bat first...
+set NEED_SETUP=
+if not exist ".venv\Scripts\python.exe" set NEED_SETUP=1
+if not exist ".venv\.setup_complete" set NEED_SETUP=1
+
+if defined NEED_SETUP (
+    echo Setup is required - running setup.bat ...
     call setup.bat
     if not exist ".venv\Scripts\python.exe" (
         echo [ERROR] Setup did not finish. See messages above.
