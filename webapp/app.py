@@ -48,14 +48,22 @@ def get_engine() -> RAGEngine:
 
 
 async def _warmup():
-    # Готовим движок и модель заранее, чтобы первый вопрос не ждал загрузки
-    # эмбеддера, реранкера и весов модели.
+    # Готовим движок (база, эмбеддер, реранкер) и модель заранее,
+    # чтобы первый вопрос не ждал загрузки.
     try:
         eng = await asyncio.to_thread(get_engine)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Не удалось загрузить движок (Chroma/эмбеддер/реранкер): %s", e)
+        return
+    try:
         await asyncio.to_thread(eng.ask, "прогрев", None)
         log.info("Прогрев модели завершён")
     except Exception as e:  # noqa: BLE001
-        log.warning("Прогрев не удался: %s", e)
+        text = str(e).lower()
+        hint = ""
+        if "10061" in text or "refused" in text or "connection" in text:
+            hint = " Похоже, Ollama не запущена — запустите её (ollama serve)."
+        log.warning("Модель недоступна, прогрев не удался: %s%s", e, hint)
 
 
 @asynccontextmanager
