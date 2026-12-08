@@ -1,3 +1,3 @@
-FROM ./qwen-3b-merged.gguf
+FROM ./qwen_3b_merged
 PARAMETER temperature 0.1
 PARAMETER stop "<|im_end|>"

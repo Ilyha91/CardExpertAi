@@ -21,5 +21,5 @@ uploads/
 *.safetensors
 
 # Исключение: LoRA-адаптер небольшой (~28 МБ) и нужен для сборки модели
-!QLora/my_lora_3b_gguf/*.gguf
+!QLora/my_lora_adapter_3B_another_Batch/*.safetensors
 

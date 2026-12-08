@@ -63,7 +63,8 @@ LLM_domain_agent_final/
 ├── background.gif        # фон интерфейса
 ├── env.example.py        # шаблон секретов (env.py в репозиторий не попадает)
 ├── tools/
-│   └── download_models.py # скачивание моделей Hugging Face (эмбеддер + реранкер)
+│   ├── download_models.py # скачивание моделей Hugging Face (эмбеддер + реранкер)
+│   └── build_model.py     # сборка дообученной модели (base + LoRA → merge)
 ├── data_store/           # данные проекта
 │   ├── data/             # исходные документы (6 категорий, PDF)
 │   ├── chroma_db/        # векторная база ChromaDB
@@ -116,19 +117,15 @@ set HF_ENDPOINT=https://hf-mirror.com
 .venv\Scripts\python.exe tools\download_models.py
 ```
 
-**3) Ollama: базовая и дообученная модель**
+**3) Модель в Ollama**
+
+Базовой модели достаточно, чтобы работали все функции проекта:
 ```bat
 ollama pull qwen2.5:3b
-cd QLora\my_lora_3b_gguf
-ollama create my-qwen-lora -f Modelfile
-cd ..\..
-ollama list
 ```
-Дообученная `my-qwen-lora` собирается из **LoRA-адаптера** (28 МБ, лежит в
-репозитории) поверх базовой `qwen2.5:3b` — получается ~2 ГБ вместо ~6 ГБ слитой
-модели. Результат эквивалентный.
-> Альтернатива: если у вас есть слитый `qwen-3b-merged.gguf`, можно собрать из него —
-> `cd QLora && ollama create my-qwen-lora -f Modelfile` (этот GGUF в репозиторий не входит).
+
+Дообученную `my-qwen-lora` можно получить тремя способами — см. раздел
+[«Дообученная модель»](#дообученная-модель-три-способа) ниже.
 
 **4) Секреты** (только если нужен GigaChat)
 ```bat
@@ -136,6 +133,43 @@ copy env.example.py env.py
 ```
 и впишите ключ в `env.py`. Для веб-версии и локальных моделей Qwen ключ не нужен.
 
+
+## Дообученная модель: три способа
+
+> Важно: современная Ollama **больше не поддерживает LoRA-адаптеры** в Modelfile
+> (`Error: LoRA adapters are no longer supported`). Поэтому дообученную модель
+> можно подключить только как целую (слитую). Способы ниже — на выбор.
+
+### Способ A — скачать готовую модель (проще всего)
+Слитая модель публикуется на Hugging Face:
+**`<ссылка на модель на Hugging Face — впишите после публикации>`**
+
+Скачайте её и создайте модель в Ollama (по формату файла):
+```bat
+cd QLora
+ollama create my-qwen-lora -f Modelfile        REM если скачали папку safetensors
+ollama create my-qwen-lora -f Modelfile-gguf   REM если скачали один .gguf
+cd ..
+ollama list
+```
+
+### Способ B — собрать локально из LoRA-адаптера
+Адаптер лежит в репозитории (`QLora/my_lora_adapter_3B_another_Batch/`, 28 МБ).
+Скрипт сам скачает базовую `Qwen/Qwen2.5-3B` и сольёт её с адаптером:
+```bat
+.venv\Scripts\python.exe tools\build_model.py
+cd QLora
+ollama create my-qwen-lora -f Modelfile
+cd ..
+ollama list
+```
+Понадобится загрузка базовой модели с Hugging Face (~6 ГБ) и несколько минут.
+Если HF недоступен — `set HF_ENDPOINT=https://hf-mirror.com` перед запуском.
+
+### Способ C — обойтись базовой моделью
+Ничего дополнительно делать не нужно: в интерфейсе (сайдбар) выберите
+**«Qwen2.5-3B (Базовый)»** вместо «Qwen2.5-3B (Fine-Tuned)». Все функции проекта —
+гибридный поиск, реранкер, источники, админ-загрузка, `eval` — работают и так.
 
 ## Интерфейс 1: Streamlit
 ```bat
