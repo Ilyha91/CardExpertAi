@@ -332,18 +332,25 @@ function setStatus(state, text) {
   statusText.textContent = text;
 }
 
+function fillModels(list, active) {
+  if (!list || !list.length) return;
+  const current = Array.from(modelSelect.options).map(o => o.value).join(",");
+  if (current !== list.join(",")) {
+    modelSelect.innerHTML = "";
+    list.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      modelSelect.appendChild(opt);
+    });
+  }
+  if (active) modelSelect.value = active;
+}
+
 async function loadHealth() {
   try {
     const h = await api("/api/health");
-    if (!modelSelect.options.length) {
-      h.models.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        modelSelect.appendChild(opt);
-      });
-    }
-    modelSelect.value = h.model;
+    fillModels(h.models, h.model);
     if (h.sources && !sourceSelect.options.length) {
       h.sources.forEach(s => {
         const opt = document.createElement("option");
@@ -352,12 +359,18 @@ async function loadHealth() {
         sourceSelect.appendChild(opt);
       });
     }
-    setStatus(
-      !h.ready ? "" : (h.ollama === false ? "error" : "ready"),
-      !h.ready
-        ? "Загрузка движка…"
-        : (h.ollama === false ? "Ollama не запущена" : "Готов · " + h.model + " · " + h.doc_count + " чанков")
-    );
+    let state = "ready";
+    let text = "Готов · " + h.model + " · " + h.doc_count + " чанков";
+    if (!h.ready) {
+      state = "";
+      text = "Загрузка движка…";
+    } else if (h.ollama === false) {
+      state = "error";
+      text = "Ollama не запущена";
+    } else if (h.fallback) {
+      text += " (дообученная не установлена)";
+    }
+    setStatus(state, text);
     return h;
   } catch (e) {
     setStatus("error", "Нет соединения");

@@ -4,10 +4,12 @@
 #   - пересобирать BM25, когда в базу добавили новые документы;
 #   - переключать модель Qwen на лету;
 #   - запускать генерацию в отдельном потоке, чтобы не подвешивать FastAPI.
+import json
+import os
+import re
 import threading
 import time
-
-import re
+import urllib.request
 
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -26,6 +28,23 @@ from . import config
 
 
 _WORD = re.compile(r"\w+", re.UNICODE)
+
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+
+
+def _ollama_models() -> set:
+    # Спрашиваем у Ollama, какие модели установлены (теги вида name:tag).
+    try:
+        url = OLLAMA_HOST.rstrip("/") + "/api/tags"
+        with urllib.request.urlopen(url, timeout=1.5) as resp:
+            data = json.load(resp)
+        return {m.get("name", "") for m in data.get("models", [])}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _installed(tags: set, tag: str) -> bool:
+    return any(n == tag or n.startswith(tag + ":") for n in tags)
 
 
 def _fast_tokenize(text: str):
@@ -107,7 +126,29 @@ class RAGEngine:
         self.model_tag = None
         self.status = "starting"
         self.error = None
-        self._build_chain(config.DEFAULT_MODEL)
+        # Что реально установлено в Ollama (нужно для авто-подмены модели).
+        self.ollama_tags = _ollama_models()
+        self.preferred_model = config.DEFAULT_MODEL
+        self.fallback_used = False
+        self._build_chain(self._pick_model())
+
+    def _pick_model(self) -> str:
+        # Если дообученной модели нет в Ollama — берём первую доступную
+        # (базовую) и помечаем, что была подмена.
+        if not self.ollama_tags:
+            return config.DEFAULT_MODEL
+        for display, tag in config.MODELS.items():
+            if _installed(self.ollama_tags, tag):
+                self.fallback_used = display != self.preferred_model
+                return display
+        return config.DEFAULT_MODEL
+
+    def available_models(self) -> list:
+        # Что реально есть в Ollama (в порядке config.MODELS).
+        if not self.ollama_tags:
+            return list(config.MODELS.keys())
+        found = [d for d, t in config.MODELS.items() if _installed(self.ollama_tags, t)]
+        return found or list(config.MODELS.keys())
 
     # Сборка поиска
     def _build_hybrid_retriever(self, filter_source=None):
@@ -177,6 +218,7 @@ class RAGEngine:
             if model_display not in config.MODELS:
                 raise ValueError(f"Неизвестная модель: {model_display}")
             self._build_chain(model_display)
+            self.fallback_used = False  # модель выбрана вручную
             return self._chain_model
 
     def reload_retriever(self):

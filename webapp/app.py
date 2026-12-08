@@ -134,9 +134,10 @@ def health():
         "model": display,
         "model_tag": tag,
         "doc_count": engine.doc_count() if ready else 0,
-        "models": list(config.MODELS.keys()),
+        "models": engine.available_models() if ready else list(config.MODELS.keys()),
         "sources": [config.ALL_SOURCES] + [c["tag"] for c in config.CATEGORIES],
         "ollama": _ollama_alive(),
+        "fallback": engine.fallback_used if ready else False,
     }
 
 
