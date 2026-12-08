@@ -57,6 +57,9 @@ echo Skipping the fine-tuned model. Choose "Qwen2.5-3B (Base)" in the UI.
 echo === 6. Secrets ===
 if not exist env.py copy env.example.py env.py
 
+echo === 7. Environment check ===
+.venv\Scripts\python.exe tools\check_env.py
+
 echo.
 echo Setup complete.
 echo   Streamlit: .venv\Scripts\python.exe -m streamlit run chat.py
