@@ -72,8 +72,11 @@ function postJSON(url, body) {
 
 /* ===== Переключение видов ===== */
 function switchView(view) {
+  if (!view) return;
+  const target = document.getElementById("view-" + view);
+  if (!target) return;
   document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
-  document.getElementById("view-" + view).classList.remove("hidden");
+  target.classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n => {
     n.classList.toggle("active", n.dataset.view === view && !n.dataset.anchor);
   });

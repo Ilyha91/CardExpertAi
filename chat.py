@@ -55,6 +55,36 @@ class FilteredRetriever(BaseRetriever):
         ]
 
 
+# Какие модели реально стоят в Ollama — нужно для авто-подмены дообученной.
+def _ollama_models() -> set:
+    import json as _json
+    import urllib.request
+
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    try:
+        with urllib.request.urlopen(host + "/api/tags", timeout=1.5) as resp:
+            data = _json.load(resp)
+        return {m.get("name", "") for m in data.get("models", [])}
+    except Exception:
+        return set()
+
+
+def _installed(tags: set, tag: str) -> bool:
+    return any(n == tag or n.startswith(tag + ":") for n in tags)
+
+
+_OLLAMA_TAGS = _ollama_models()
+
+
+def qwen_tag(model_name: str) -> str:
+    # Тег Ollama для выбранной модели Qwen. Если дообученной нет в Ollama,
+    # молча берём базовую, чтобы приложение не падало.
+    want = "my-qwen-lora" if "Fine" in model_name else "qwen2.5:3b"
+    if not _OLLAMA_TAGS or _installed(_OLLAMA_TAGS, want):
+        return want
+    return "qwen2.5:3b"
+
+
 # Ретривер для подтягивания родительских чанков
 class ParentDocRetriever(BaseRetriever):
     base_retriever: BaseRetriever
@@ -271,6 +301,8 @@ with st.sidebar:
     if st.button("🗑️ Очистить историю"):
         st.session_state.messages = []
         st.rerun()
+    if _OLLAMA_TAGS and not _installed(_OLLAMA_TAGS, "my-qwen-lora"):
+        st.caption("⚠️ Дообученная модель не найдена в Ollama — используется базовая qwen2.5:3b.")
 st.markdown("""
 <div class="ai-head">
   <div class="ai-dot"></div>
@@ -338,7 +370,7 @@ def build_chain(model_name: str, filter_source: str):
         )
     else:
         LLM = ChatOllama(
-            model="my-qwen-lora" if "Fine" in model_name else "qwen2.5:3b",
+            model=qwen_tag(model_name),
             temperature=0.1,
             num_predict=400,   # ограничиваем длину ответа — так быстрее
             num_ctx=4096,      # окно контекста задаём явно, иначе промпт может обрезаться

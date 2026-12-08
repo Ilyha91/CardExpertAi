@@ -93,14 +93,15 @@ def enrich_chunk(text, doc_name, current, total):
             context = get_llm().invoke(prompt).content
             return f"[Контекст: {context[:150]}] {text}"
         except RateLimitError:
-            print(f"\n⚠️ [{current}/{total}] 429 Ошибка. Ждем 15 секунд...")
+            print(f"\n⚠️ [{current}] 429 Ошибка. Ждем 15 секунд...")
             time.sleep(15)
         except Exception as e:
-            print(f"\n⚠️ Ошибка: {e}. Ждем 5 сек...")
+            print(f"\n⚠️ [{current}] Ошибка: {e}. Ждем 5 сек...")
             time.sleep(5)
-    print(f"\n❌ [{current}/{total}] Не удалось обогатить.")
+    print(f"\n❌ [{current}] Не удалось обогатить.")
     return text
 print("Начинаем обработку документов...")
+enrich_counter = 0
 for folder in data_base:
     try:
         loader = DirectoryLoader(folder, glob="**/*.pdf", loader_cls=PyPDFLoader)
@@ -150,8 +151,9 @@ for folder in data_base:
                     c_chunk.metadata["source_type"] = source_type
                     # Обогащаем ТОЛЬКО если папка в списке FOLDERS_TO_ENRICH
                     if should_enrich:
-                        print(f"⏳ Обогащение чанка...", end="\r")
-                        c_chunk.page_content = enrich_chunk(c_chunk.page_content, doc_name, 0, 0)
+                        enrich_counter += 1
+                        print(f"⏳ Обогащение чанка #{enrich_counter}...", end="\r")
+                        c_chunk.page_content = enrich_chunk(c_chunk.page_content, doc_name, enrich_counter, 0)
                     all_child_chunks.append(c_chunk)
     except FileNotFoundError:
         print(f"⚠️ {folder} не найдена.")

@@ -299,8 +299,8 @@ class RAGEngine:
         def _run():
             start = time.time()
             for attempt in range(2):
+                parts = []
                 try:
-                    parts = []
                     for token in self.stream(question, filter_source,
                                              on_first_doc=on_sources):
                         parts.append(token)
@@ -311,7 +311,9 @@ class RAGEngine:
                     })
                     return
                 except Exception as e:  # noqa: BLE001
-                    if attempt == 1:
+                    # Повторяем только если ещё ничего не отдали: иначе клиент
+                    # увидит продублированный текст.
+                    if attempt == 1 or parts:
                         on_error(str(e))
                         return
                     time.sleep(2)

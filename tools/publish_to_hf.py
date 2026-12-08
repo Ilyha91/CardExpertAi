@@ -34,8 +34,18 @@ license: other
 
 Использование в Ollama:
 
+1. Скачайте этот репозиторий в папку, например `qwen2.5-3b-card-lora`.
+2. Рядом положите файл `Modelfile`:
+
+```
+FROM ./qwen2.5-3b-card-lora
+PARAMETER temperature 0.1
+PARAMETER stop "<|im_end|>"
+```
+
+3. Создайте модель:
+
 ```bat
-cd QLora
 ollama create my-qwen-lora -f Modelfile
 ```
 
