@@ -163,6 +163,7 @@ with open("data_store/docstore.json", "w", encoding="utf-8") as f:
 print(f"\n💾 Сохранено {len(docstore)} родительских чанков в data_store/docstore.json")
 # Создаем ВБД
 embeddings = HuggingFaceEmbeddings(model_name="deepvk/USER-bge-m3", encode_kwargs={"normalize_embeddings": True})
+ids = make_ids(all_child_chunks)
 vectorstore = Chroma.from_documents(
     documents=all_child_chunks,
     embedding=embeddings,
@@ -170,6 +171,17 @@ vectorstore = Chroma.from_documents(
     collection_name="bank_cards_assistant",
     # ID берём из текста чанка: при повторном запуске чанки перезапишутся,
     # а не продублируются.
-    ids=make_ids(all_child_chunks),
+    ids=ids,
 )
 print(f"🚀 База успешно создана! Всего детских чанков: {len(all_child_chunks)}")
+
+# Чистая пересборка: убираем чанки, которых больше нет в свежем наборе
+# (например, после правки или удаления документа).
+try:
+    existing = set(vectorstore.get().get("ids") or [])
+    stale = list(existing - set(ids))
+    if stale:
+        vectorstore.delete(ids=stale)
+        print(f"🧹 Удалено устаревших чанков: {len(stale)}")
+except Exception as e:  # noqa: BLE001
+    print(f"⚠️ Не удалось очистить устаревшие чанки: {e}")

@@ -29,7 +29,16 @@ from . import config
 
 _WORD = re.compile(r"\w+", re.UNICODE)
 
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+
+def _ollama_base() -> str:
+    # Приводим OLLAMA_HOST к виду http://host:port — Ollama допускает запись без схемы.
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434").strip().rstrip("/")
+    if not host.startswith(("http://", "https://")):
+        host = "http://" + host
+    return host
+
+
+OLLAMA_HOST = _ollama_base()
 
 
 def _ollama_models() -> set:

@@ -60,7 +60,9 @@ def _ollama_models() -> set:
     import json as _json
     import urllib.request
 
-    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434").strip().rstrip("/")
+    if not host.startswith(("http://", "https://")):
+        host = "http://" + host
     try:
         with urllib.request.urlopen(host + "/api/tags", timeout=1.5) as resp:
             data = _json.load(resp)
@@ -432,6 +434,15 @@ if "rag_chain" not in st.session_state or st.session_state.get("config") != (mod
             status.update(label="❌ Неизвестная ошибка", state="error", expanded=True)
             st.error(f"Ошибка инициализации: {e}")
             st.stop()
+# Обновление поискового индекса: BM25 кэшируется, поэтому документы, добавленные
+# через веб-версию, не видны тут до перезапуска. Кнопка сбрасывает кэш и цепочку.
+with st.sidebar:
+    st.divider()
+    if st.button("🔄 Обновить поисковый индекс"):
+        get_bm25_data.clear()
+        st.session_state.pop("rag_chain", None)
+        st.rerun()
+
 # Инициализация истории и чата
 if "messages" not in st.session_state:
     st.session_state.messages = []

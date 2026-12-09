@@ -18,6 +18,7 @@ from pathlib import Path
 import hashlib
 
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from . import config
@@ -60,7 +61,13 @@ def load_document(file_path: Path, category_key: str):
     if suffix == ".pdf":
         docs = PyPDFLoader(str(file_path)).load()
     elif suffix in (".txt", ".md"):
-        docs = TextLoader(str(file_path), encoding="utf-8").load()
+        try:
+            docs = TextLoader(str(file_path), encoding="utf-8").load()
+        except (UnicodeDecodeError, RuntimeError):
+            # Файл не в UTF-8 (частая история с русскими .txt) — читаем мягко,
+            # заменяя непонятные байты, вместо падения с ошибкой 500.
+            text = file_path.read_text(encoding="utf-8", errors="replace")
+            docs = [Document(page_content=text, metadata={"source": str(file_path)})]
     else:
         raise ValueError(f"Неподдерживаемый формат файла: {suffix}")
 

@@ -16,6 +16,7 @@ import os
 import shutil
 import socket
 import threading
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -282,8 +283,11 @@ async def upload_document(
     if suffix not in (".pdf", ".txt", ".md"):
         raise HTTPException(status_code=400, detail="Поддерживаются только PDF, TXT и MD")
 
-    # 1. Сохраняем файл во временную папку и заодно следим за размером
-    tmp_path = UPLOAD_DIR / fname
+    # 1. Сохраняем файл в свою временную папку (уникальную для этого запроса),
+    #    чтобы две одновременные загрузки с одинаковым именем не мешали друг другу
+    tmp_dir = UPLOAD_DIR / uuid.uuid4().hex
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_path = tmp_dir / fname
     limit = config.MAX_UPLOAD_MB * 1024 * 1024
     written = 0
     too_big = False
@@ -322,8 +326,7 @@ async def upload_document(
             # Пересобираем BM25, чтобы новый файл сразу искался и по ключевым словам
             eng.reload_retriever()
     finally:
-        if tmp_path.exists():
-            tmp_path.unlink()
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
     if added == 0:
         return {"status": "duplicate", "chunks": 0, "file": fname}
