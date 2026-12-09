@@ -18,20 +18,17 @@ UPLOAD = ROOT / "upload"
 NAME = "my-qwen-lora"
 
 
-def find_source() -> str:
-    # Ищем safetensors или gguf — в самой папке или на уровень глубже.
+def find_source() -> str | None:
+    # Ищем safetensors или gguf — в самой папке upload/ или на уровень глубже.
+    if not UPLOAD.exists():
+        return None
     for base in (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()]):
         if (base / "model.safetensors").exists():
-            rel = base.relative_to(ROOT).as_posix()
-            return f"./{rel}"
+            return "./" + base.relative_to(ROOT).as_posix()
     for base in (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()]):
         for gguf in sorted(base.glob("*.gguf")):
-            rel = gguf.relative_to(ROOT).as_posix()
-            return f"./{rel}"
-    raise SystemExit(
-        "В папке upload/ ничего не найдено.\n"
-        "Положите туда либо model.safetensors (+ config.json, tokenizer*), либо один .gguf."
-    )
+            return "./" + gguf.relative_to(ROOT).as_posix()
+    return None
 
 
 def main() -> None:
@@ -44,7 +41,16 @@ def main() -> None:
     if not UPLOAD.exists():
         raise SystemExit(f"Нет папки {UPLOAD}")
 
+    # Режим проверки: используется в start.bat — есть ли модель в upload/.
+    if "--check" in sys.argv:
+        sys.exit(0 if find_source() else 1)
+
     source = find_source()
+    if not source:
+        raise SystemExit(
+            "В папке upload/ ничего не найдено.\n"
+            "Положите туда либо model.safetensors (+ config.json, tokenizer*), либо один .gguf."
+        )
     # Modelfile кладём в корень проекта — тогда путь FROM верен при любом запуске.
     modelfile = ROOT / "Modelfile.upload"
     modelfile.write_text(

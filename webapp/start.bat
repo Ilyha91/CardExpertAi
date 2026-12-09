@@ -18,6 +18,16 @@ if defined NEED_SETUP (
     )
 )
 
+REM Если в upload\ лежит модель, а my-qwen-lora ещё не собрана - соберём её.
+where ollama >nul 2>nul || goto model_ready
+ollama list | findstr /C:"my-qwen-lora" >nul 2>nul
+if not errorlevel 1 goto model_ready
+.venv\Scripts\python.exe tools\create_model.py --check >nul 2>nul
+if errorlevel 1 goto model_ready
+echo Model found in the upload\ folder - creating my-qwen-lora in Ollama ...
+.venv\Scripts\python.exe tools\create_model.py
+
+:model_ready
 echo === Starting assistant server ===
 echo Site will open at http://localhost:8000
 .venv\Scripts\python.exe -m webapp.run
