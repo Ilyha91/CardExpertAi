@@ -18,7 +18,7 @@ if defined NEED_SETUP (
     )
 )
 
-REM Если в upload\ лежит модель, а my-qwen-lora ещё не собрана - соберём её.
+REM If a model is present in upload\ and my-qwen-lora is missing, create it.
 where ollama >nul 2>nul || goto model_ready
 ollama list | findstr /C:"my-qwen-lora" >nul 2>nul
 if not errorlevel 1 goto model_ready
