@@ -57,7 +57,7 @@ async def _warmup():
         log.warning("Не удалось загрузить движок (Chroma/эмбеддер/реранкер): %s", e)
         return
     try:
-        await asyncio.to_thread(eng.ask, "прогрев", None)
+        await asyncio.to_thread(eng.warmup)
         log.info("Прогрев модели завершён")
     except Exception as e:  # noqa: BLE001
         text = str(e).lower()

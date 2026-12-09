@@ -122,6 +122,7 @@ class RAGEngine:
         self._chain = None
         self._chain_model = None
         self._chains = {}       # display -> qa-цепочка (кэш по модели)
+        self._llms = {}         # display -> сам LLM (нужен для лёгкого прогрева)
         self._retrievers = {}   # filter_source -> retriever (кэш по фильтру)
         self.model_tag = None
         self.status = "starting"
@@ -202,6 +203,7 @@ class RAGEngine:
                     ("human", "{input}"),
                 ])
                 self._chains[model_display] = create_stuff_documents_chain(llm, prompt)
+                self._llms[model_display] = llm
             return self._chains[model_display]
 
     def _build_chain(self, model_display: str):
@@ -248,6 +250,19 @@ class RAGEngine:
     def retrieve(self, question: str, filter_source=None):
         # Ищет нужные куски текста (без обращения к модели).
         return self.get_retriever(filter_source).invoke(question)
+
+    def warmup(self):
+        # Лёгкий прогрев: собираем поиск и просим модель сгенерировать ОДИН токен.
+        # Полноценный ответ тут не нужен — Ollama обрабатывает запросы по очереди,
+        # и долгий прогрев задерживал бы первый реальный вопрос пользователя.
+        try:
+            self.get_retriever(None)
+        except Exception:  # noqa: BLE001
+            pass
+        llm = self._llms.get(self._chain_model)
+        if llm is None:
+            return
+        llm.bind(num_predict=1).invoke("ping")
 
     def ask(self, question: str, filter_source=None) -> dict:
         # Поиск + ответ. Во время генерации блокировку не держим,
