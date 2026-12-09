@@ -7,7 +7,10 @@
 
 Положите сюда **одно из двух**:
 
-1. **Модель в формате safetensors** (то, что скачивается с Hugging Face):
+1. **Один GGUF-файл** (рекомендуется), например `upload/qwen-3b-merged.gguf`.
+   Это «родной» формат для Ollama — импортируется надёжнее всего.
+
+2. **Модель в формате safetensors** (то, что скачивается с Hugging Face):
    ```
    upload/
      model.safetensors
@@ -18,8 +21,8 @@
      chat_template.jinja
    ```
    Можно и подпапкой: `upload/qwen2.5-3b-card-lora/...`
-
-2. **Один GGUF-файл**, например `upload/qwen-3b-merged.gguf`.
+   Учтите: импорт safetensors в свежих сборках Ollama бывает капризным
+   (например, «unsupported MLX architecture») — тогда лучше взять GGUF.
 
 Затем создайте модель в Ollama:
 

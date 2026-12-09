@@ -19,15 +19,18 @@ NAME = "my-qwen-lora"
 
 
 def find_source() -> str | None:
-    # Ищем safetensors или gguf — в самой папке upload/ или на уровень глубже.
+    # Порядок важен: сначала GGUF — это «родной» формат для Ollama, импорт
+    # safetensors в свежих сборках бывает капризным (ошибки вида
+    # «unsupported MLX architecture»). Папку safetensors берём, если GGUF нет.
     if not UPLOAD.exists():
         return None
-    for base in (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()]):
-        if (base / "model.safetensors").exists():
-            return "./" + base.relative_to(ROOT).as_posix()
-    for base in (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()]):
+    bases = (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()])
+    for base in bases:
         for gguf in sorted(base.glob("*.gguf")):
             return "./" + gguf.relative_to(ROOT).as_posix()
+    for base in bases:
+        if (base / "model.safetensors").exists():
+            return "./" + base.relative_to(ROOT).as_posix()
     return None
 
 

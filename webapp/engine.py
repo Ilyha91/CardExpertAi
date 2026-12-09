@@ -268,10 +268,18 @@ class RAGEngine:
             self.get_retriever(None)
         except Exception:  # noqa: BLE001
             pass
-        llm = self._llms.get(self._chain_model)
-        if llm is None:
+        if self.model_tag is None:
             return
-        llm.bind(num_predict=1).invoke("ping")
+        # Отдельный клиент с лимитом в 1 токен: у ChatOllama нельзя делать
+        # bind(num_predict=...) — этот аргумент уходит прямо в Client.chat()
+        # и падает с «unexpected keyword argument 'num_predict'».
+        warm = ChatOllama(
+            model=self.model_tag,
+            temperature=0.1,
+            num_predict=1,
+            keep_alive=config.KEEP_ALIVE,
+        )
+        warm.invoke("ping")
 
     def ask(self, question: str, filter_source=None) -> dict:
         # Поиск + ответ. Во время генерации блокировку не держим,
