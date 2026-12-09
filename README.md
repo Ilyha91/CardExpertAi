@@ -144,7 +144,7 @@ copy env.example.py env.py
 
 ### Способ A — скачать готовую модель (быстро)
 Слитая модель публикуется на Hugging Face:
-**`<ссылка на модель на Hugging Face — впишите после публикации>`**
+**`https://huggingface.co/Ilyha12/CardExpert/tree/main`**
 
 1. Скачайте её и положите в папку **`upload/`** (можно и подпапкой) —
    что именно туда класть, написано в `upload/README.md`.
@@ -264,5 +264,3 @@ copy eval\golden.example.jsonl eval\golden.jsonl
   учитывает это — пропускает pull, если модель уже установлена, и вместо ошибки
   выводит предупреждение. То же касается Hugging Face: если сайт недоступен,
   используйте зеркало `set HF_ENDPOINT=https://hf-mirror.com`.
-
-
