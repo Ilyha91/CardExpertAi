@@ -59,12 +59,17 @@ LLM_domain_agent_final/
 ├── chat.py               # Streamlit-версия интерфейса
 ├── index.py              # сборка базы знаний (чанки + ChromaDB + docstore)
 ├── setup.bat             # установка одной командой (venv, зависимости, модели)
+├── create_model.bat      # создать модель my-qwen-lora из папки upload/
+├── upload/               # сюда кладётся скачанная модель (в git не попадает)
 ├── requirements.txt      # зависимости
 ├── background.gif        # фон интерфейса
 ├── env.example.py        # шаблон секретов (env.py в репозиторий не попадает)
 ├── tools/
 │   ├── download_models.py # скачивание моделей Hugging Face (эмбеддер + реранкер)
-│   └── build_model.py     # сборка дообученной модели (base + LoRA → merge)
+│   ├── build_model.py     # сборка дообученной модели (base + LoRA → merge)
+│   ├── create_model.py    # сборка модели в Ollama из папки upload/
+│   ├── check_env.py       # проверка окружения по шагам
+│   └── publish_to_hf.py   # публикация модели на Hugging Face
 ├── data_store/           # данные проекта
 │   ├── data/             # исходные документы (6 категорий, PDF)
 │   ├── chroma_db/        # векторная база ChromaDB
