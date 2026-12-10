@@ -58,17 +58,23 @@ class FilteredRetriever(BaseRetriever):
 # Какие модели реально стоят в Ollama — нужно для авто-подмены дообученной.
 def _ollama_models() -> set:
     import json as _json
+    import time as _time
     import urllib.request
 
     host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434").strip().rstrip("/")
     if not host.startswith(("http://", "https://")):
         host = "http://" + host
-    try:
-        with urllib.request.urlopen(host + "/api/tags", timeout=1.5) as resp:
-            data = _json.load(resp)
-        return {m.get("name", "") for m in data.get("models", [])}
-    except Exception:
-        return set()
+    # Несколько попыток: холодный старт Ollama отвечает не сразу, а пустой
+    # список ломает выбор модели.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(host + "/api/tags", timeout=5) as resp:
+                data = _json.load(resp)
+            return {m.get("name", "") for m in data.get("models", [])}
+        except Exception:
+            if attempt < 2:
+                _time.sleep(1.5)
+    return set()
 
 
 def _installed(tags: set, tag: str) -> bool:

@@ -43,13 +43,18 @@ OLLAMA_HOST = _ollama_base()
 
 def _ollama_models() -> set:
     # Спрашиваем у Ollama, какие модели установлены (теги вида name:tag).
-    try:
-        url = OLLAMA_HOST.rstrip("/") + "/api/tags"
-        with urllib.request.urlopen(url, timeout=1.5) as resp:
-            data = json.load(resp)
-        return {m.get("name", "") for m in data.get("models", [])}
-    except Exception:  # noqa: BLE001
-        return set()
+    # Пробуем несколько раз: при холодном старте (или пока Ollama грузит модель)
+    # она отвечает не сразу, а пустой список ломает выбор модели.
+    url = OLLAMA_HOST.rstrip("/") + "/api/tags"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=5) as resp:
+                data = json.load(resp)
+            return {m.get("name", "") for m in data.get("models", [])}
+        except Exception:  # noqa: BLE001
+            if attempt < 2:
+                time.sleep(1.5)
+    return set()
 
 
 def _installed(tags: set, tag: str) -> bool:
@@ -155,6 +160,10 @@ class RAGEngine:
 
     def available_models(self) -> list:
         # Что реально есть в Ollama (в порядке config.MODELS).
+        if not self.ollama_tags:
+            # Ollama могла быть недоступна на старте (или отвечала медленно) —
+            # попробуем ещё раз, иначе базовая модель «теряется» из списка.
+            self.ollama_tags = _ollama_models()
         if not self.ollama_tags:
             return list(config.MODELS.keys())
         found = [d for d, t in config.MODELS.items() if _installed(self.ollama_tags, t)]
