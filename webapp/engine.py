@@ -1,4 +1,4 @@
-е # RAG-движок: гибридный поиск (BM25 + векторы) + реранкер + LLM.
+# RAG-движок: гибридный поиск (BM25 + векторы) + реранкер + LLM.
 #
 # Та же логика, что и в chat.py, только собранная в класс — так удобнее:
 #   - пересобирать BM25, когда в базу добавили новые документы;
@@ -157,16 +157,33 @@ class RAGEngine:
                 return display
         return config.DEFAULT_MODEL
 
+    def refresh_tags(self) -> set:
+        # Перечитываем список моделей Ollama: модель могли доустановить уже
+        # после старта приложения, и тогда старый список врал бы.
+        tags = _ollama_models()
+        if tags:
+            self.ollama_tags = tags
+        return self.ollama_tags
+
     def available_models(self) -> list:
         # Что реально есть в Ollama (в порядке config.MODELS).
-        if not self.ollama_tags:
-            # Ollama могла быть недоступна на старте (или отвечала медленно) —
-            # попробуем ещё раз, иначе базовая модель «теряется» из списка.
-            self.ollama_tags = _ollama_models()
-        if not self.ollama_tags:
+        tags = self.refresh_tags()
+        if not tags:
             return list(config.MODELS.keys())
-        found = [d for d, t in config.MODELS.items() if _installed(self.ollama_tags, t)]
+        found = [d for d, t in config.MODELS.items() if _installed(tags, t)]
         return found or list(config.MODELS.keys())
+
+    def model_status(self):
+        # Один запрос к Ollama — и список моделей, и признак подмены.
+        # Признак считаем по свежему списку, а не по флагу со старта: иначе
+        # надпись «дообученная не установлена» залипала бы навсегда.
+        tags = self.refresh_tags()
+        if not tags:
+            return list(config.MODELS.keys()), False
+        found = [d for d, t in config.MODELS.items() if _installed(tags, t)]
+        preferred = config.MODELS.get(self.preferred_model)
+        fallback = bool(preferred) and not _installed(tags, preferred) and bool(found)
+        return (found or list(config.MODELS.keys())), fallback
 
     # Сборка поиска
     def _build_hybrid_retriever(self, filter_source=None):

@@ -131,18 +131,22 @@ def health():
     ready = engine is not None
     display = config.DEFAULT_MODEL
     tag = config.MODELS.get(config.DEFAULT_MODEL)
+    models = list(config.MODELS.keys())
+    fallback = False
     if ready:
         display, tag = engine.get_model()
+        # Список моделей и признак подмены берём по свежему состоянию Ollama.
+        models, fallback = engine.model_status()
     return {
         "status": "ok",
         "ready": ready,
         "model": display,
         "model_tag": tag,
         "doc_count": engine.doc_count() if ready else 0,
-        "models": engine.available_models() if ready else list(config.MODELS.keys()),
+        "models": models,
         "sources": [config.ALL_SOURCES] + [c["tag"] for c in config.CATEGORIES],
         "ollama": _ollama_alive(),
-        "fallback": engine.fallback_used if ready else False,
+        "fallback": fallback,
     }
 
 
