@@ -78,6 +78,27 @@ def ensure_gguf_package():
             raise SystemExit("Не удалось поставить gguf - проверьте интернет.")
 
 
+def convert(src, out, outtype: str = "f16"):
+    # Конвертирует папку с model.safetensors в GGUF и возвращает путь к файлу.
+    # Вынесено отдельно, чтобы этим могли пользоваться и create_model.py.
+    llama = ensure_llama()
+    ensure_gguf_package()
+    cmd = [
+        sys.executable,
+        str(llama / "convert_hf_to_gguf.py"),
+        str(src),
+        "--outfile", str(out),
+        "--outtype", outtype,
+    ]
+    print("Конвертируем:")
+    print("  из :", src)
+    print("  в  :", out, "(" + outtype + ")")
+    rc = subprocess.call(cmd, cwd=str(llama))
+    if rc != 0:
+        raise RuntimeError("Конвертация не удалась - см. сообщения выше.")
+    return out
+
+
 def main():
     for s in (sys.stdout, sys.stderr):
         try:
@@ -99,22 +120,10 @@ def main():
         )
     out = Path(args.outfile) if args.outfile else (UPLOAD / "model.gguf")
 
-    llama = ensure_llama()
-    ensure_gguf_package()
-
-    cmd = [
-        sys.executable,
-        str(llama / "convert_hf_to_gguf.py"),
-        str(src),
-        "--outfile", str(out),
-        "--outtype", args.outtype,
-    ]
-    print("Конвертируем:")
-    print("  из :", src)
-    print("  в  :", out, "(" + args.outtype + ")")
-    rc = subprocess.call(cmd, cwd=str(llama))
-    if rc != 0:
-        raise SystemExit("Конвертация не удалась - см. сообщения выше.")
+    try:
+        convert(src, out, args.outtype)
+    except RuntimeError as e:
+        raise SystemExit(str(e))
 
     print()
     print("Готово:", out)

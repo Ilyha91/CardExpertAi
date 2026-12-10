@@ -84,12 +84,22 @@ def main():
         raise SystemExit(1)
 
     if not source.lower().endswith(".gguf"):
-        print("! ВНИМАНИЕ: в upload\\ только safetensors, а не .gguf.")
-        print("  Ollama (особенно на Windows) часто не умеет импортировать safetensors")
-        print("  и падает с 'unsupported MLX architecture'.")
-        print("  Если сейчас будет ошибка - есть два выхода:")
-        print("    1) положить в upload\\ файл .gguf, или")
-        print("    2) сконвертировать: .venv\\Scripts\\python.exe tools\\convert_to_gguf.py")
+        # Ollama импортировать safetensors не умеет (на Windows падает с
+        # "unsupported MLX architecture"), поэтому сначала делаем GGUF.
+        src_dir = (ROOT / source.lstrip("./")).resolve()
+        out_gguf = UPLOAD / "model.gguf"
+        print("В upload\\ только safetensors, а Ollama принимает только GGUF.")
+        print("Конвертируем: скачается конвертер llama.cpp, это займёт несколько минут.")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            import convert_to_gguf
+            convert_to_gguf.convert(src_dir, out_gguf)
+        except Exception as e:  # noqa: BLE001
+            print()
+            print("Не удалось сделать GGUF:", e)
+            print("Положите в upload\\ готовый .gguf и запустите снова.")
+            raise SystemExit(1)
+        source = "./" + out_gguf.relative_to(ROOT).as_posix()
         print()
 
     # Modelfile кладём в корень проекта: тогда путь FROM верен при любом запуске.
@@ -106,10 +116,7 @@ def main():
     if rc != 0:
         print()
         print("ollama create завершился с ошибкой - см. сообщения выше.")
-        if not source.lower().endswith(".gguf"):
-            print("Ошибка про unsupported MLX architecture = Ollama не смогла импортировать")
-            print("safetensors. Положите в upload\\ файл .gguf (или запустите")
-            print("tools\\convert_to_gguf.py) и запустите снова.")
+        print("Проверьте, что Ollama запущена (ollama list) и в upload\\ лежит целый .gguf.")
         raise SystemExit(1)
 
     print("Готово. Проверьте:  ollama list")

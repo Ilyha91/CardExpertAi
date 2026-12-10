@@ -18,20 +18,14 @@ if defined NEED_SETUP (
     )
 )
 
-REM If a GGUF model is in upload\ and my-qwen-lora is missing, create it from GGUF.
-REM Ollama on Windows cannot import safetensors, so safetensors is not auto-imported.
+REM If my-qwen-lora is missing and a model is in upload\, prepare it in Ollama.
+REM GGUF is imported directly; safetensors is converted to GGUF first (slow).
 where ollama >nul 2>nul || goto model_ready
 ollama list | findstr /C:"my-qwen-lora" >nul 2>nul
 if not errorlevel 1 goto model_ready
-.venv\Scripts\python.exe tools\create_model.py --check-gguf >nul 2>nul
-if not errorlevel 1 goto make_model
 .venv\Scripts\python.exe tools\create_model.py --check >nul 2>nul
 if errorlevel 1 goto model_ready
-echo Note: upload\ has safetensors but no .gguf. Ollama needs GGUF - see upload\README.md
-goto model_ready
-
-:make_model
-echo GGUF found in upload\ - creating my-qwen-lora in Ollama ...
+echo Model found in upload\ - preparing my-qwen-lora (this can take a few minutes) ...
 .venv\Scripts\python.exe tools\create_model.py
 
 :model_ready

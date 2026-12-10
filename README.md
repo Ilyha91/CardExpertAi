@@ -152,13 +152,10 @@ copy env.example.py env.py
 Слитая модель публикуется на Hugging Face:
 **`https://huggingface.co/Ilyha12/CardExpert/tree/main`**
 
-> **Нужен GGUF.** Ollama надёжно принимает только GGUF, а прямой импорт
-> safetensors в части сборок падает с `unsupported MLX architecture`
-> (на Windows это тупик). Если в репозитории модели есть `.gguf` — берите его.
-> Если только safetensors — сначала конвертируйте:
-> ```bat
-> .venv\Scripts\python.exe tools\convert_to_gguf.py
-> ```
+> **Про формат.** Ollama принимает только GGUF, а safetensors напрямую не
+> импортирует (падает с `unsupported MLX architecture`). Поэтому если вы
+> положите папку с safetensors, скрипт **сам** сконвертирует её в GGUF —
+> это несколько минут и нужен интернет. Готовый `.gguf` импортируется сразу.
 
 1. Скачайте модель и положите в папку **`upload/`** (можно и подпапкой) —
    что именно туда класть, написано в `upload/README.md`.
@@ -269,9 +266,9 @@ copy eval\golden.example.jsonl eval\golden.jsonl
 - Генерацию ускоряет квантование модели (например, Q4_K_M вместо F16).
 - Веса моделей (`*.gguf`, `*.safetensors`) в репозиторий не входят — их нужно
   получить отдельно (см. раздел «Ollama и модель»).
-- Ollama импортирует **только GGUF**. Папку safetensors часть сборок не
-  принимает (`unsupported MLX architecture`, на Windows это тупик) —
-  конвертируйте её: `tools/convert_to_gguf.py`.
+- Ollama импортирует **только GGUF**. Папку safetensors она не принимает
+  (`unsupported MLX architecture`) — поэтому `create_model.py` сам
+  конвертирует её в GGUF через `tools/convert_to_gguf.py`.
 - Папки `upload/` (модель) и `uploads/` (временные файлы веб-приложения) —
   разные; модель кладётся в `upload/`.
 - Пароль администратора по умолчанию `cardadmin` — смените его перед публикацией
