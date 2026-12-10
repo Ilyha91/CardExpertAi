@@ -1,9 +1,8 @@
 # Создание модели my-qwen-lora в Ollama из того, что лежит в папке upload/.
 #
-# Поддерживаются варианты:
-#   upload/model.safetensors (+ config.json, tokenizer*)   -> импорт папки safetensors
-#   upload/<подпапка>/model.safetensors                    -> то же, если скачали папкой
-#   upload/*.gguf  или  upload/<подпапка>/*.gguf           -> импорт одного GGUF
+# Что поддерживается:
+#   upload/*.gguf  или upload/<подпапка>/*.gguf  -> импорт GGUF (рекомендуется)
+#   upload/model.safetensors (+ config.json, tokenizer*) -> импорт папки safetensors
 #
 # Запуск из корня проекта:
 #     create_model.bat
@@ -18,10 +17,9 @@ UPLOAD = ROOT / "upload"
 NAME = "my-qwen-lora"
 
 
-def find_source() -> str | None:
-    # Порядок важен: сначала GGUF — это «родной» формат для Ollama, импорт
-    # safetensors в свежих сборках бывает капризным (ошибки вида
-    # «unsupported MLX architecture»). Папку safetensors берём, если GGUF нет.
+def find_source():
+    # Сначала GGUF: это родной формат для Ollama. Импорт safetensors в свежих
+    # сборках бывает капризным (ошибки вида unsupported MLX architecture).
     if not UPLOAD.exists():
         return None
     bases = (UPLOAD, *[d for d in UPLOAD.iterdir() if d.is_dir()])
@@ -34,7 +32,7 @@ def find_source() -> str | None:
     return None
 
 
-def main() -> None:
+def main():
     for s in (sys.stdout, sys.stderr):
         try:
             s.reconfigure(encoding="utf-8", errors="replace")
@@ -42,9 +40,9 @@ def main() -> None:
             pass
 
     if not UPLOAD.exists():
-        raise SystemExit(f"Нет папки {UPLOAD}")
+        raise SystemExit("Нет папки " + str(UPLOAD))
 
-    # Режим проверки: используется в start.bat — есть ли модель в upload/.
+    # Режим проверки: используется в start.bat - есть ли модель в upload/.
     if "--check" in sys.argv:
         sys.exit(0 if find_source() else 1)
 
@@ -52,12 +50,19 @@ def main() -> None:
     if not source:
         raise SystemExit(
             "В папке upload/ ничего не найдено.\n"
-            "Положите туда либо model.safetensors (+ config.json, tokenizer*), либо один .gguf."
+            "Положите туда один .gguf либо model.safetensors (+ config.json, tokenizer*)."
         )
-    # Modelfile кладём в корень проекта — тогда путь FROM верен при любом запуске.
+
+    if not source.lower().endswith(".gguf"):
+        print("! ВНИМАНИЕ: выбран импорт safetensors.")
+        print("  В части сборок Ollama он падает с unsupported MLX architecture.")
+        print("  Надёжный путь - положить в upload файл .gguf и запустить снова.")
+        print()
+
+    # Modelfile кладём в корень проекта: тогда путь FROM верен при любом запуске.
     modelfile = ROOT / "Modelfile.upload"
     modelfile.write_text(
-        f"FROM {source}\nPARAMETER temperature 0.1\nPARAMETER stop \"<|im_end|>\"\n",
+        'FROM {s}\nPARAMETER temperature 0.1\nPARAMETER stop "<{p}im_end{p}>"\n'.format(s=source, p="|"),
         encoding="utf-8",
     )
     print("Найдена модель:", source)
@@ -66,7 +71,11 @@ def main() -> None:
 
     rc = subprocess.call(["ollama", "create", NAME, "-f", modelfile.name], cwd=str(ROOT))
     if rc != 0:
-        raise SystemExit("ollama create завершился с ошибкой — см. сообщения выше")
+        raise SystemExit(
+            "ollama create завершился с ошибкой - см. сообщения выше.\n"
+            "Если ошибка про unsupported MLX architecture - дело в импорте safetensors:\n"
+            "положите в upload файл .gguf и запустите снова."
+        )
 
     print("Готово. Проверьте:  ollama list")
 
