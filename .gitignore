@@ -14,6 +14,7 @@ env.py
 
 # Временные файлы и логи
 uploads/
+.cache/
 *.log
 
 # Веса моделей — слишком большие для GitHub (см. README, раздел про Ollama)

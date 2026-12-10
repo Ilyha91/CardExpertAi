@@ -68,6 +68,7 @@ LLM_domain_agent_final/
 │   ├── download_models.py # скачивание моделей Hugging Face (эмбеддер + реранкер)
 │   ├── build_model.py     # сборка дообученной модели (base + LoRA → merge)
 │   ├── create_model.py    # сборка модели в Ollama из папки upload/
+│   ├── convert_to_gguf.py # safetensors → GGUF (если Ollama не берёт safetensors)
 │   ├── check_env.py       # проверка окружения по шагам
 │   └── publish_to_hf.py   # публикация модели на Hugging Face
 ├── data_store/           # данные проекта
@@ -151,15 +152,25 @@ copy env.example.py env.py
 Слитая модель публикуется на Hugging Face:
 **`https://huggingface.co/Ilyha12/CardExpert/tree/main`**
 
-1. Скачайте её и положите в папку **`upload/`** (можно и подпапкой) —
+> **Нужен GGUF.** Ollama надёжно принимает только GGUF, а прямой импорт
+> safetensors в части сборок падает с `unsupported MLX architecture`
+> (на Windows это тупик). Если в репозитории модели есть `.gguf` — берите его.
+> Если только safetensors — сначала конвертируйте:
+> ```bat
+> .venv\Scripts\python.exe tools\convert_to_gguf.py
+> ```
+
+1. Скачайте модель и положите в папку **`upload/`** (можно и подпапкой) —
    что именно туда класть, написано в `upload/README.md`.
+   Не путайте с `uploads/` — это временная папка веб-приложения.
 2. Создайте модель в Ollama:
    ```bat
    create_model.bat
    ollama list
    ```
    Скрипт сам найдёт модель в `upload/`, соберёт `Modelfile.upload` и выполнит
-   `ollama create my-qwen-lora`.
+   `ollama create my-qwen-lora`. Если `my-qwen-lora` уже есть в `ollama list` —
+   ничего делать не нужно.
 
 ### Способ B — собрать локально из LoRA-адаптера
 Адаптер лежит в репозитории (`QLora/my_lora_adapter_3B_another_Batch/`, 28 МБ).
@@ -258,6 +269,11 @@ copy eval\golden.example.jsonl eval\golden.jsonl
 - Генерацию ускоряет квантование модели (например, Q4_K_M вместо F16).
 - Веса моделей (`*.gguf`, `*.safetensors`) в репозиторий не входят — их нужно
   получить отдельно (см. раздел «Ollama и модель»).
+- Ollama импортирует **только GGUF**. Папку safetensors часть сборок не
+  принимает (`unsupported MLX architecture`, на Windows это тупик) —
+  конвертируйте её: `tools/convert_to_gguf.py`.
+- Папки `upload/` (модель) и `uploads/` (временные файлы веб-приложения) —
+  разные; модель кладётся в `upload/`.
 - Пароль администратора по умолчанию `cardadmin` — смените его перед публикацией
   (переменная окружения `ADMIN_PASSWORD`).
 - Документы в `data_store/data/` — публичные нормативные акты и материалы; при
