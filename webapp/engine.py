@@ -136,7 +136,6 @@ class RAGEngine:
         self._chain = None
         self._chain_model = None
         self._chains = {}       # display -> qa-цепочка (кэш по модели)
-        self._llms = {}         # display -> сам LLM (нужен для лёгкого прогрева)
         self._retrievers = {}   # filter_source -> retriever (кэш по фильтру)
         self.model_tag = None
         self.status = "starting"
@@ -221,7 +220,6 @@ class RAGEngine:
                     ("human", "{input}"),
                 ])
                 self._chains[model_display] = create_stuff_documents_chain(llm, prompt)
-                self._llms[model_display] = llm
             return self._chains[model_display]
 
     def _build_chain(self, model_display: str):
