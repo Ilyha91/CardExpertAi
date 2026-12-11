@@ -9,6 +9,36 @@ from pathlib import Path
 # Корень проекта — папка, в которой лежит webapp/
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+# ChromaDB работает через нативные библиотеки (SQLite + HNSW) и НЕ открывает
+# индекс, если в пути есть кириллица (или любые не-ASCII символы). Это
+# проверено на практике, поэтому путь проверяем сразу и громко предупреждаем.
+def non_ascii_path() -> str | None:
+    # Возвращает путь, если в нём есть не-ASCII символы, иначе None.
+    try:
+        str(BASE_DIR).encode("ascii")
+    except UnicodeEncodeError:
+        return str(BASE_DIR)
+    return None
+
+
+NON_ASCII_PATH = non_ascii_path()
+
+
+def warn_non_ascii_path() -> None:
+    # Заметное предупреждение про кириллицу в пути (печатаем в лог).
+    if not NON_ASCII_PATH:
+        return
+    line = "=" * 72
+    print(line)
+    print("ВНИМАНИЕ: в пути к проекту есть кириллица (не-ASCII символы):")
+    print("  " + NON_ASCII_PATH)
+    print("ChromaDB (SQLite + HNSW) не открывает по такому пути индекс,")
+    print("поэтому база знаний не заработает.")
+    print("Перенесите проект в путь из латинских букв, например:")
+    print("  C:\\projects\\CardExpertAi")
+    print(line)
+
 # Все данные проекта (документы, векторная база, docstore) лежат в data_store/
 STORE_DIR = BASE_DIR / "data_store"
 

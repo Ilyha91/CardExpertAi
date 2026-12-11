@@ -364,7 +364,10 @@ async function loadHealth() {
     }
     let state = "ready";
     let text = "Готов · " + h.model + " · " + h.doc_count + " чанков";
-    if (!h.ready) {
+    if (h.path_ok === false) {
+      state = "error";
+      text = "Путь проекта содержит кириллицу — ChromaDB не откроет базу";
+    } else if (!h.ready) {
       state = "";
       text = "Загрузка движка…";
     } else if (h.ollama === false) {

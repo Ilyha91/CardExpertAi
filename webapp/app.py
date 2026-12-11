@@ -70,6 +70,8 @@ async def _warmup():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Если в пути проекта кириллица — ChromaDB индекс не откроет, скажем об этом сразу.
+    config.warn_non_ascii_path()
     # Прогрев запускаем в фоне и сразу отдаём управление — иначе сервер
     # «висит» несколько минут, пока грузятся модели, и кажется, что не запустился.
     if os.environ.get("WARMUP_ON_START", "1") != "0":
@@ -147,6 +149,7 @@ def health():
         "sources": [config.ALL_SOURCES] + [c["tag"] for c in config.CATEGORIES],
         "ollama": _ollama_alive(),
         "fallback": fallback,
+        "path_ok": config.NON_ASCII_PATH is None,
     }
 
 

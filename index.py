@@ -24,6 +24,15 @@ try:
 except ImportError:  # env.py может отсутствовать — тогда доступен только Qwen
     domain_credentials = ""
 
+# ChromaDB не открывает индекс, если в пути есть кириллица — сообщаем об этом сразу.
+try:
+    from webapp.config import warn_non_ascii_path
+except ImportError:  # запуск не из корня проекта
+    def warn_non_ascii_path():
+        return
+
+warn_non_ascii_path()
+
 # Обогащаем только эти папки (FAQ, статьи, судебная практика)
 FOLDERS_TO_ENRICH = [
     "data_store/data/04_clarifications/",

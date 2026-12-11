@@ -115,6 +115,19 @@ class ParentDocRetriever(BaseRetriever):
 
 # Настройка страницы
 st.set_page_config(page_title="AI Ассистент", page_icon="💳", layout="wide", initial_sidebar_state="expanded")
+
+# ChromaDB не открывает индекс, если в пути есть кириллица — предупреждаем сразу.
+try:
+    from webapp.config import NON_ASCII_PATH as _non_ascii_path
+except ImportError:  # запуск не из корня проекта
+    _non_ascii_path = None
+if _non_ascii_path:
+    st.error(
+        "В пути к проекту есть кириллица: " + _non_ascii_path
+        + ". ChromaDB не откроет базу знаний — перенесите проект в путь из "
+        "латинских букв, например C:\\projects\\CardExpertAi."
+    )
+
 # Установка фона
 def set_background(image_file):
     if os.path.exists(image_file):
