@@ -96,6 +96,15 @@ LLM_domain_agent_final/
 
 Нужно установить заранее: **Python 3.11+** (проверено на 3.14) и **[Ollama](https://ollama.com)**.
 
+> ⚠️ **Важно: в пути к проекту не должно быть кириллицы (и вообще не-ASCII
+> символов).** Это касается и папки с векторной базой
+> (`data_store/chroma_db`). ChromaDB работает через нативные библиотеки
+> (SQLite + HNSW), и на пути с русскими буквами они могут не найти индекс.
+> Правильно: `C:\projects\CardExpertAi`. Неправильно:
+> `C:\Users\Илья\Документы\Карты`.
+> Если проект уже лежит в таком пути — перенесите (или скопируйте) папку
+> в латинский путь и запускайте оттуда.
+
 ### Быстро: одна команда
 ```bat
 setup.bat
@@ -152,14 +161,17 @@ copy env.example.py env.py
 Слитая модель публикуется на Hugging Face:
 **`https://huggingface.co/Ilyha12/CardExpert/tree/main`**
 
-> **Про формат.** Ollama принимает только GGUF, а safetensors напрямую не
-> импортирует (падает с `unsupported MLX architecture`). Поэтому если вы
-> положите папку с safetensors, скрипт **сам** сконвертирует её в GGUF —
-> это несколько минут и нужен интернет. Готовый `.gguf` импортируется сразу.
+1. Скачайте **готовый GGUF-файл** модели (`model.gguf`) из репозитория на
+   Hugging Face — **`https://huggingface.co/Ilyha12/CardExpert/tree/main`** —
+   и положите его в папку **`upload/`**.
+   Можно и подпапкой: `upload/model.gguf` или `upload/<любая папка>/model.gguf`.
+   Не путайте с `uploads/` — это временная папка веб-приложения; модель кладётся
+   в `upload/`. Что именно туда класть, написано в `upload/README.md`.
 
-1. Скачайте модель и положите в папку **`upload/`** (можно и подпапкой) —
-   что именно туда класть, написано в `upload/README.md`.
-   Не путайте с `uploads/` — это временная папка веб-приложения.
+   > **Почему именно GGUF.** Ollama принимает только GGUF. Папку с safetensors
+   > она напрямую не импортирует (`unsupported MLX architecture`) — в этом
+   > случае скрипт сам сконвертирует её в GGUF (несколько минут + интернет).
+   > С готовым `.gguf` модель ставится сразу, без конвертации.
 2. Создайте модель в Ollama:
    ```bat
    create_model.bat
@@ -202,10 +214,13 @@ ollama list
    ```
    Скрипт создаст репозиторий, зальёт `QLora/qwen_3b_merged` (safetensors) и
    добавит карточку модели.
-3. Необязательно — залить ещё и GGUF:
+3. **Обязательно залейте и GGUF** — именно его скачивают и кладут в `upload/`
+   (см. «Способ A»). Имя файла удобно взять `model.gguf`:
    ```bat
-   .venv\Scripts\python.exe tools\publish_to_hf.py --repo <ваш_логин>/name --gguf QLora\qwen-3b-merged.gguf
+   .venv\Scripts\python.exe tools\publish_to_hf.py --repo <ваш_логин>/name --gguf upload\model.gguf
    ```
+   Если GGUF ещё не собран — его делает `create_model.bat` (из `upload/`),
+   либо конвертер: `.venv\Scripts\python.exe tools\convert_to_gguf.py`.
 4. Полученную ссылку впишите в «Способ A» выше.
 
 > Нужен доступ к huggingface.co из вашей сети. Если сайт блокируется — используйте
@@ -271,6 +286,12 @@ copy eval\golden.example.jsonl eval\golden.jsonl
   конвертирует её в GGUF через `tools/convert_to_gguf.py`.
 - Папки `upload/` (модель) и `uploads/` (временные файлы веб-приложения) —
   разные; модель кладётся в `upload/`.
+- **В пути к проекту не должно быть кириллицы.** ChromaDB работает через
+  нативные библиотеки (SQLite + HNSW) и на пути с русскими буквами может не
+  открыть индекс. Держите проект в латинском пути, например
+  `C:\projects\CardExpertAi`.
+- Для дообученной модели скачайте **готовый GGUF-файл** и положите его в
+  `upload/`, затем запустите `create_model.bat` (или сразу `webapp\start.bat`).
 - Пароль администратора по умолчанию `cardadmin` — смените его перед публикацией
   (переменная окружения `ADMIN_PASSWORD`).
 - Документы в `data_store/data/` — публичные нормативные акты и материалы; при
